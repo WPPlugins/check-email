@@ -2,9 +2,9 @@
 /*
 * Plugin Name: 				Check Email
 * Description: 				Check email allows you to test if your WordPress installation is sending emails correctly.
-* Author: 					MachoThemes
-* Version: 					0.6.1
-* Author URI: 				https://www.machothemes.com/
+* Author: 					WPChill
+* Version: 					0.6.2
+* Author URI: 				https://wpchill.com
 * License: 					GPLv3 or later
 * License URI:         		http://www.gnu.org/licenses/gpl-3.0.html
 * Requires PHP: 	    	5.6
@@ -13,10 +13,12 @@
 *
 * Copyright 2015-2020 		Chris Taylor 		chris@stillbreathing.co.uk
 * Copyright 2020 		    MachoThemes 		office@machothemes.com
+* Copyright 2020 		    WPChill 			heyyy@wpchill.com
 *
 * NOTE:
 * Chris Taylor transferred ownership rights on: 2020-06-19 07:52:03 GMT when ownership was handed over to MachoThemes
 * The MachoThemes ownership period started on: 2020-06-19 07:52:03 GMT
+* MachoThemes transferred ownership to WPChill on 5th of November, 2020. WPChill is a restructure and rebrand of MachoThemes. 
 *
 * This program is free software; you can redistribute it and/or modify
 * it under the terms of the GNU General Public License, version 3, as
