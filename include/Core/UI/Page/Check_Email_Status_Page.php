@@ -2,20 +2,11 @@
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
-$check_email      = wpchill_check_email();
-$plugin_path = plugin_dir_path($check_email->get_plugin_file());
-require_once $plugin_path . '/vendor/autoload.php';
 
 /**
  * Status Page.
  */
-use CheckEmail\Core\Auth;
 
-use Egulias\EmailValidator\EmailValidator;
-use Egulias\EmailValidator\Validation\DNSCheckValidation;
-use Egulias\EmailValidator\Validation\MultipleValidationWithAnd;
-use Egulias\EmailValidator\Validation\RFCValidation;
-use Egulias\EmailValidator\Validation\Extra\SpoofCheckValidation;
 
 class Check_Email_Status_Page extends Check_Email_BasePage {
 
@@ -35,37 +26,6 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
 	public function load() {
 		parent::load();
         add_action( 'admin_enqueue_scripts', array( $this, 'checkemail_assets' ) );
-        add_action('wp_ajax_ck_email_verify', array( $this, 'ck_email_verify' ));
-	}
-
-    public function ck_email_verify() {
-		if(!isset($_POST['ck_mail_security_nonce'])){
-			return;
-		}
-		if ( !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ck_mail_security_nonce'] ) ), 'ck_mail_security_nonce' ) ){
-			return;
-		}
-		if ( ! current_user_can( 'manage_check_email' ) ) {
-			return;
-		}
-        $response = array('status'=> false);
-        if ( isset( $_POST['email'] ) && ! empty( $_POST['email'] )) {
-            $email = sanitize_text_field( wp_unslash( $_POST['email'] ) );
-            $validator = new EmailValidator();
-            // ietf.org has MX records signaling a server with email capabilities
-            $email_valid = $validator->isValid($email, new RFCValidation());
-            $dns_valid = $validator->isValid($email, new DNSCheckValidation());
-            $spoof_valid = $validator->isValid($email, new SpoofCheckValidation());
-            $response['status'] = true;
-            $response['spoof_valid'] = ($spoof_valid) ? 1 : 0;
-            $response['dns_valid'] = ($dns_valid) ? 1 : 0;
-            $response['email_valid'] = ($email_valid) ? 1 : 0;
-        }else{
-            $response['error'] = 'Please enter email address';
-        }
-
-		echo wp_json_encode($response);
-		wp_die();
 	}
 
 	/**
@@ -97,13 +57,27 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
 	public function render_page() {
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Check & Log Email', 'check-email' ); ?></h1>
+			<div class="celog-header-row">
+                <h1 style="margin-left:5px;"><?php esc_html_e('Check & Log Email', 'check-email'); ?></h1>
+                <div>
+                    <?php 
+                    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+                    $banner = apply_filters('check_mail_pro_upgrade_banner', '', []);
+
+                    if ( ! empty( $banner ) ) {
+                        echo wp_kses_post( $banner );
+                    }
+                    ?>
+                </div>
+            </div>
             <?php
             global $current_user;
             global $phpmailer;
 
             $from_name = '';
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $from_email = apply_filters( 'wp_mail_from', $current_user->user_email );
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $from_name = apply_filters( 'wp_mail_from_name', $from_name );
 
             $headers = '';
@@ -123,7 +97,9 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
             global $current_user;
             $timestamp = current_time('timestamp');
             $from_name = '';
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $from_email = apply_filters( 'wp_mail_from', $current_user->user_email );
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $from_name = apply_filters( 'wp_mail_from_name', $from_name );
 
             if ( $headers == "auto" ) {
@@ -141,7 +117,6 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
                 $defaults = array(
                     'MIME-Version'  => '1.0',
                     'From'	        => esc_html( $from_email ),
-                    'Cc'            => '',
                     'Content-Type'  => 'text/html; charset='.get_option('blog_charset')
                 );
 
@@ -149,19 +124,29 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
 
                 // nonce is validated in line 65.
                 // phpcs:disable
-                if ( isset( $_POST['checkemail_mime'] ) ) {
+                if ( isset( $_POST['checkemail_mime'] ) && ! empty( $_POST['checkemail_mime'] ) ) {
                     $args['MIME-Version'] = sanitize_text_field( wp_unslash($_POST['checkemail_mime']) );
                 }
 
-                if ( isset( $_POST['checkemail_from'] ) ) {
+                if ( isset( $_POST['checkemail_from'] ) && ! empty( $_POST['checkemail_from'] ) ) {
                     $args['From'] = sanitize_email( wp_unslash($_POST['checkemail_from']) );
                 }
 
-                if ( isset( $_POST['checkemail_cc'] ) ) {
-                    $args['Cc'] = sanitize_email( wp_unslash($_POST['checkemail_cc']) );
+                if ( isset( $_POST['checkemail_cc'] ) && ! empty( $_POST['checkemail_cc'] ) ) {
+                    $cc_emails = preg_split( '/[\r\n,]+/', wp_unslash( $_POST['checkemail_cc'] ) );
+                    $valid_cc  = array();
+                    foreach ( $cc_emails as $cc_email ) {
+                        $clean_email = sanitize_email( trim( $cc_email ) );
+                        if ( is_email( $clean_email ) ) {
+                            $valid_cc[] = $clean_email;
+                        }
+                    }
+                    if ( ! empty( $valid_cc ) ) {
+                        $args['Cc'] = implode( ', ', $valid_cc );
+                    }
                 }
 
-                if ( isset( $_POST['checkemail_type'] ) ) {
+                if ( isset( $_POST['checkemail_type'] ) && ! empty( $_POST['checkemail_type'] ) ) {
                     $args['Content-Type'] = sanitize_text_field( wp_unslash($_POST['checkemail_type']) );
                 }
                 // phpcs:enable
@@ -169,7 +154,9 @@ class Check_Email_Status_Page extends Check_Email_BasePage {
                 $args = wp_parse_args( $args, $defaults );
                 $headers = '';
                 foreach ( $args as $key => $value ) {
-                    $headers .= $key . ': ' . $value . $break;
+                    if ( '' !== trim( $value ) ) {
+                        $headers .= $key . ': ' . $value . $break;
+                    }
                 }
                
             }

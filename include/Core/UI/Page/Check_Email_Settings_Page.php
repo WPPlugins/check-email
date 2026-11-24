@@ -64,9 +64,9 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 			'email_from_email'        => '',
 			'override_emails_from'    => false,
 			'forward_email'    => false,
-			'email_error_tracking'    => false,				
+			'email_error_tracking'    => true,				
 			'email_open_tracking'    => false,				
-			'enable_dashboard_widget' => false,
+			'enable_dashboard_widget' => true,
 			'db_size_notification'    => array(
 				'notify'                    => false,
 				'admin_email'               => '',
@@ -100,6 +100,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 		foreach ( $sections as $section ) {
 			$section->page_slug = 'check-email-settings';
 			$section->fields = $this->build_fields();
+			// phpcs:ignore PluginCheck.CodeAnalysis.SettingSanitization.register_settingDynamic
 			register_setting(
 				$this->page_slug ,
 				$section->option_name,
@@ -152,7 +153,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 				$sanitized_values[ $field_id ] = $values[ $field_id ];
 			}
 		}
-
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		return apply_filters('check_email_settings_sanitize', $values, $sanitized_values);
 	}
 
@@ -173,6 +174,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 	}
 
 	protected function get_setting_sections() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		return apply_filters( 'check_email_setting_sections', array() );
 	}
 
@@ -210,7 +212,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 		}
 
 		if(!defined('CK_MAIL_PRO_VERSION')){
-			$submenu[Check_Email_Status_Page::PAGE_SLUG][] = array( '<div style="color:rgba(245, 127, 23, 1);font-weight:bold;" onclick="window.open(\'https://check-email.tech/pricing/#pricings/\')">'.esc_html__( 'Upgrade To Premium', 'check-email' ).'</div>', 'manage_options', $permalink);
+			$submenu[Check_Email_Status_Page::PAGE_SLUG][] = array( '<div style="color:rgba(245, 127, 23, 1);font-weight:bold;" onclick="window.open(\'https://check-email.tech/pricing/#pricings\')">'.esc_html__( 'Upgrade To Premium', 'check-email' ).'</div>', 'manage_options', $permalink);
 		}
 
 	}
@@ -250,25 +252,44 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 			
 		?>
 		<div class="wrap">
+			<div class="celog-header-row">
+                <h1 style="margin-left:5px;"><?php esc_html_e('Check & Log Email', 'check-email'); ?></h1>
+                <div>
+                    <?php 
+                    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+                    $banner = apply_filters('check_mail_pro_upgrade_banner', '', []);
+
+                    if ( ! empty( $banner ) ) {
+                        echo wp_kses_post( $banner );
+                    }
+                    ?>
+                </div>
+            </div>
 
 			<nav class="nav-tab-wrapper">
+				<?php if(!defined('CK_MAIL_PRO_VERSION')){ ?>
+					<a href="https://check-email.tech/pricing/#pricings" class="nav-tab check-email-bg-color check-email-pro-btn <?php if( 'pro' == $tab ):?>nav-tab-active<?php endif; ?>" target="_blank"><?php esc_html_e( 'Upgrade to Pro', 'check-email' ); ?></a>
+				<?php } ?>
 				<a href="?page=check-email-settings" class="nav-tab <?php if( 'general' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'General', 'check-email' ); ?></a>
 				<a href="?page=check-email-settings&tab=logging" class="nav-tab <?php if( 'logging' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'Logging', 'check-email' ); ?></a>
 				<a href="?page=check-email-settings&tab=smtp" class="nav-tab <?php if( 'smtp' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'SMTP', 'check-email' ); ?></a>
 				<a href="?page=check-email-settings&tab=email-encode" class="nav-tab <?php if( 'email-encode' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'Encoding', 'check-email' ); ?></a>
 				<a href="?page=check-email-settings&tab=tools" class="nav-tab <?php if( 'tools' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'Tools', 'check-email' ); ?></a>
-				<?php do_action('ck_mail_add_license_tab'); ?>
+				<a href="?page=check-email-settings&tab=notify" class="nav-tab <?php if( 'notify' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'Notify', 'check-email' ); ?></a>
+				<?php 
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+				do_action('ck_mail_add_license_tab'); 
+				?>
 				<a href="?page=check-email-settings&tab=support" class="nav-tab <?php if( 'support' == $tab ):?>nav-tab-active<?php endif; ?>"><?php esc_html_e( 'Help & Support', 'check-email' ); ?></a>
-				<a href="https://check-email.tech/contact/" target="_blank" class="nav-tab"><span class="dashicons dashicons-external"></span><?php esc_html_e( 'Suggest a feature', 'check-email' ); ?></a>
-				<?php if(!defined('CK_MAIL_PRO_VERSION')){ ?>
-					<a href="https://check-email.tech/pricing/#pricings" class="nav-tab check-email-bg-color check-email-pro-btn <?php if( 'pro' == $tab ):?>nav-tab-active<?php endif; ?>" target="_blank"><?php esc_html_e( 'Upgrade to Pro', 'check-email' ); ?></a>
-				<?php } ?>
+				<a href="https://check-email.tech/contact/" target="_blank" class="nav-tab"><span class="dashicons dashicons-external"></span><?php esc_html_e( 'Suggest a feature', 'check-email' ); ?></a>				
 			</nav>
 			
 			<div class="tab-content ce_tab_<?php echo esc_attr( $tab ); ?>">
 
 			<?php if( 'general' == $tab ): ?>
 				<h2><?php esc_html_e( 'Core Check Email Log Settings', 'check-email' ); ?></h2>
+			<?php elseif( 'notify' == $tab ): ?>
+				<h2><?php esc_html_e( 'Notify', 'check-email' ); ?></h2>
 			<?php elseif( 'logging' == $tab ): ?>
 				<h2><?php esc_html_e( 'Logging', 'check-email' ); ?></h2>
 			<?php elseif( 'smtp' == $tab ): ?>
@@ -277,7 +298,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 				<h2><?php esc_html_e( 'Encoding', 'check-email' ); ?></h2>
 			<?php endif; ?>
 
-			<?php if( 'email-encode' !== $tab && 'smtp' !== $tab && 'support' !== $tab && 'tools' !== $tab && 'license' !== $tab ): ?>
+			<?php if( 'email-encode' !== $tab && 'notify' !== $tab && 'smtp' !== $tab && 'support' !== $tab && 'tools' !== $tab && 'license' !== $tab ): ?>
 				<?php $submit_url = ( '' != $tab ) ? add_query_arg( 'tab', $tab, admin_url( 'options.php' ) ) : 'options.php'; ?>
 				<form method="post" action="<?php echo esc_url( $submit_url ); ?>">
 					<?php
@@ -290,7 +311,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 				</form>
 			<?php elseif( 'smtp' == $tab ):
 			
-
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 					do_action('check_mail_smtp_form');
 
 				  elseif('support' == $tab): 
@@ -328,13 +349,18 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 			                <span class="ce-query-error ce-hide"><?php esc_html_e('Message not sent. please check your network connection', 'check-email') ?></span>
 				        </div>
 					</div>
-				<?php  
+				<?php
 				elseif('email-encode' == $tab):
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 					do_action('check_mail_email_encode');
+				elseif('notify' == $tab):
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+					do_action('check_mail_email_notify');
 				elseif('tools' == $tab):
 					global $check_email;
 					$check_email->add_loadie( new \CheckEmail\Core\UI\Setting\Check_Email_Tools_Tab() );
 				elseif('license' == $tab):
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 					do_action('ck_mail_add_license_tab_content');
 				?>	
 
@@ -474,7 +500,7 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 	public function allowed_user_roles_changed( $old_value, $new_value ) {
 		$old_roles = $this->get_user_roles( $old_value );
 		$new_roles = $this->get_user_roles( $new_value );
-
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		do_action( 'check-email-log-list-manage-user-roles-changed', $old_roles, $new_roles );
 	}
 
@@ -493,16 +519,16 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 
 	public function render_enable_dashboard_widget_settings( $args ) {
 		$option                  = $this->get_value();
-		$enable_dashboard_widget = $option[ $args['id'] ];
+		$field_value = $option[ $args['id'] ];
 
 		$field_name = $this->section->option_name . '[' . $args['id'] . ']';
 		$checked = "";
-		if($enable_dashboard_widget){
+		if($field_value){
 			$checked = "checked";
 		}
 		?>
-
-		<input id="check-email-enable-widget" type="checkbox" name="<?php echo esc_attr( $field_name ); ?>" value="true" <?php echo esc_attr($checked); ?>>
+		<input id="check-email-enable-widget" class="check-email-enable-widget_checkbox" type="checkbox" value="true" <?php echo esc_attr($checked); ?>>
+		<input id="check-email-enable-widget-hidden" class="check-email-enable-widget_display" type="hidden" name="<?php echo esc_attr( $field_name ); ?>" value="<?php echo esc_attr( $field_value ); ?>">
 		<label for="check-email-enable-widget" class="check-email-opt-labels"><?php esc_html_e( 'Check this box if you would like to enable dashboard widget.', 'check-email' ); ?></label>
 
 		<?php
@@ -695,9 +721,9 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 			$message = "<p>".esc_html__('This email is generated by the Check & Log Email plugin', 'check-email' ).".</p>
 <p>".esc_html__('Your log threshold of', 'check-email' )." $logs_threshold ".esc_html__('has been met. You may manually delete the logs to keep your database table in size', 'check-email' ).".</p>";
 			$headers = array( 'Content-Type: text/html; charset=UTF-8' );
-
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 			$subject = apply_filters( 'check_email_log_threshold_met_notification_email_subject', $subject );
-
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 			$message = apply_filters( 'check_email_log_threshold_met_notification_email_body', $message, $logs_threshold );
 
 			wp_mail( $admin_email, $subject, $message, $headers );
@@ -751,8 +777,14 @@ class Check_Email_Settings_Page extends Check_Email_BasePage {
 		$option      = $this->get_value();
 		$field_value = $option[ $args['id'] ];
 		$field_name  = $this->section->option_name . '[' . $args['id'] . ']';
+		$checked = '';
+		if($field_value){
+			$checked = 'checked';
+		}
+		
 		?>
-            <input id="check-email-email_error_tracking" type="checkbox" name="<?php echo esc_attr( $field_name ); ?>" value="true" <?php checked( 'true', $field_value ); ?>>
+			<input id="check-email-email_error_tracking" class="check_main_js_error_tracking" type="checkbox" value="true" <?php echo esc_attr($checked); ?>>
+            <input id="check-email-email_error_tracking-hidden" class="check_main_js_error_tracking_hidden" type="hidden" name="<?php echo esc_attr( $field_name ); ?>" value="<?php echo esc_attr( $field_value ); ?>">
             <label for="check-email-email_error_tracking" class="check-email-opt-labels"><?php esc_html_e( 'You can easily track errors in email delivery.', 'check-email' ) ?></label>
 		<?php
 

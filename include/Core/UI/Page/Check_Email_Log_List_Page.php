@@ -1,7 +1,9 @@
 <?php namespace CheckEmail\Core\UI\Page;
 
 use CheckEmail\Core\UI\list_table\Check_Email_Log_List_Table;
-
+// Exit if accessed directly
+if( !defined( 'ABSPATH' ) )
+    exit;
 /**
  * Log List Page.
  */
@@ -35,6 +37,7 @@ class Check_Email_Log_List_Page extends Check_Email_BasePage {
 		);
 		
 		add_action( "load-{$this->page}", array( $this, 'load_page' ) );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		do_action( 'check_email_load_log_list_page', $this->page );
 
 	}
@@ -51,6 +54,19 @@ class Check_Email_Log_List_Page extends Check_Email_BasePage {
                     $this->log_list_table->prepare_items();
                     ?>
                     <div class="wrap">
+						<div class="celog-header-row">
+							<h1 style="margin-left:5px;"><?php esc_html_e('Check & Log Email', 'check-email'); ?></h1>
+							<div>
+								<?php 
+								// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+			                    $banner = apply_filters('check_mail_pro_upgrade_banner', '', []);
+
+			                    if ( ! empty( $banner ) ) {
+			                        echo wp_kses_post( $banner );
+			                    }
+			                    ?>
+							</div>
+						</div>
                             <h2><?php esc_html_e( 'Email Logs', 'check-email' ); ?></h2>
                             <?php settings_errors(); ?>
 
@@ -117,6 +133,9 @@ class Check_Email_Log_List_Page extends Check_Email_BasePage {
 	}
 
 	public function load_view_logs_assets( $hook ) {
+		if ('check-log-email_page_check-email-logs' != $hook) {
+			return;
+		}
 
 		$check_email      = wpchill_check_email();
 		$plugin_dir_url = plugin_dir_url( $check_email->get_plugin_file() );

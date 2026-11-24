@@ -27,6 +27,8 @@ class Check_Email_Log_List_Action implements Loadie {
 		if ( ! current_user_can( 'manage_check_email' ) ) {
 			wp_die();
 		}
+
+		check_ajax_referer( 'check_email_log_nonce', 'security' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information but only loading it inside the admin_init hook.
 		$id = isset( $_GET['log_id'] ) ? absint( $_GET['log_id'] ) : 0 ;
 
@@ -130,8 +132,9 @@ class Check_Email_Log_List_Action implements Loadie {
 					<td style="padding: 5px;"><?php echo ($log_item['open_count']) ?  esc_html( $log_item['open_count'] ) : 0; ?></td>
 				</tr>
 				<?php } ?>
-
-				<?php do_action( 'check_email_view_log_after_headers', $log_item ); ?>
+				<?php 
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+				do_action( 'check_email_view_log_after_headers', $log_item ); ?>
 
 			</table>
 
@@ -205,6 +208,7 @@ class Check_Email_Log_List_Action implements Loadie {
 						<p id="check-email-trigger-data-free-note"> <?php esc_html_e( 'This Feature requires the Premium Version', 'check-email' ); ?> <a href="https://check-email.tech/pricing/#pricings" target="_blank" class="check-mail-premium-btn"><span><?php esc_html_e('Upgrade Now', 'check-email'); ?><span></a> </p>
 					<?php
 					}else{
+						// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 						do_action('check_email_pro_log_tabs_content', $id);
 					}
 					?>
@@ -240,10 +244,11 @@ class Check_Email_Log_List_Action implements Loadie {
 		if ( $id <= 0 ) {
 			wp_die();
 		}
-
+		
 		$log_items = $this->get_table_manager()->fetch_error_tracker_items_by_id( array( $id ) );
 		if ( count( $log_items ) > 0 ) {
 			$log_item = $log_items[0];
+			$main_logs = $this->get_table_manager()->fetch_log_items_by_id( array( $log_item['check_email_log_id'] ) )[0];
 
 			$headers = array();
 			
@@ -255,7 +260,7 @@ class Check_Email_Log_List_Action implements Loadie {
 			?>
 			<table style="width: 100%;" id="email_log_table">
 				<tr style="background: #eee;">
-					<td style="padding: 5px;"><b><?php esc_html_e( 'Date', 'check-email' ); ?></b>:</td>
+					<td style="padding: 5px;width: 20%;"><b><?php esc_html_e( 'Date', 'check-email' ); ?></b>:</td>
 					<td style="padding: 5px;"><?php echo esc_html( $log_item['created_at'] ); ?></td>
 				</tr>
 				<tr style="background: #eee;">
@@ -266,8 +271,14 @@ class Check_Email_Log_List_Action implements Loadie {
 					<td style="padding: 5px;"><b><?php esc_html_e( 'Initiator', 'check-email' ); ?></b>:</td>
 					<td style="padding: 5px;"><?php echo esc_html( $log_item['initiator'] ); ?></td>
 				</tr>
-
-				<?php do_action( 'check_email_view_log_after_headers', $log_item ); ?>
+				<tr style="background: #eee;">
+					<td style="padding: 5px;"><b><?php esc_html_e( 'Error', 'check-email' ); ?></b>:</td>
+					<td style="padding: 5px;"><?php echo esc_html( $main_logs['error_message'] ); ?></td>
+				</tr>
+				<?php 
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+				do_action( 'check_email_view_log_after_headers', $log_item ); 
+				?>
 
 			</table>
 
@@ -281,26 +292,31 @@ class Check_Email_Log_List_Action implements Loadie {
 	}
 
 	public function delete_logs( $data ) {
+
 		if ( ! is_array( $data ) || ! array_key_exists( 'check-email-log', $data ) ) {
 			return;
 		}
 
 		$ids = $data['check-email-log'];
+
 		if ( ! is_array( $ids ) ) {
 			$ids = array( $ids );
 		}
+		$ids = array_filter( array_map( 'absint', $ids ) );
 
-		$ids     = array_map( 'absint', $ids );
-		$id_list = implode( ',', $ids );
-
-		$logs_deleted = $this->get_table_manager()->delete_logs( $id_list );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
-		if( isset( $_REQUEST['_wp_http_referer'] ) ){
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
-			wp_safe_redirect( wp_unslash( $_REQUEST['_wp_http_referer'] ) . '&deleted_logs=' . $logs_deleted ); exit;
-		}else{
-			// phpcs:ignore
-			wp_safe_redirect( wp_unslash( $_SERVER['HTTP_REFERER'] ) . '&deleted_logs=' . $logs_deleted ); exit;
+		if ( empty( $ids ) ) {
+			return;
+		}
+		$logs_deleted = $this->get_table_manager()->delete_logs( $ids );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form
+		if ( isset( $_REQUEST['_wp_http_referer'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form
+			wp_safe_redirect( wp_unslash( $_REQUEST['_wp_http_referer'] ) . '&deleted_logs=' . $logs_deleted );
+			exit;
+		} else {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+			wp_safe_redirect( wp_unslash( $_SERVER['HTTP_REFERER'] ) . '&deleted_logs=' . $logs_deleted );
+			exit;
 		}
 	}
 
@@ -313,26 +329,40 @@ class Check_Email_Log_List_Action implements Loadie {
 		}
 	}
 	public function delete_error_tracker( $data ) {
+
+		// ✅ Validate input
 		if ( ! is_array( $data ) || ! array_key_exists( 'check-email-error-tracker', $data ) ) {
 			return;
 		}
 
 		$ids = $data['check-email-error-tracker'];
+		
 		if ( ! is_array( $ids ) ) {
 			$ids = array( $ids );
 		}
 
-		$ids     = array_map( 'absint', $ids );
-		$id_list = implode( ',', $ids );
+		
+		$ids = array_filter( array_map( 'absint', $ids ) );
 
-		$logs_deleted = $this->get_table_manager()->delete_error_tracker( $id_list );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
-		if( isset( $_REQUEST['_wp_http_referer'] ) ){
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
-			wp_redirect( wp_unslash( $_REQUEST['_wp_http_referer'] ) . '&deleted_logs=' . $logs_deleted ); exit;
-		}else{
-			// phpcs:ignore
-			wp_redirect( wp_unslash( $_SERVER['HTTP_REFERER'] ) . '&deleted_logs=' . $logs_deleted ); exit;
+		if ( empty( $ids ) ) {
+			return;
+		}
+
+		
+		$logs_deleted = $this->get_table_manager()->delete_error_tracker( $ids );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_REQUEST['_wp_http_referer'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$redirect_url = sanitize_text_field( wp_unslash( $_REQUEST['_wp_http_referer'] ) );
+			} else {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$redirect_url = isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+		}
+
+		if ( ! empty( $redirect_url ) ) {
+			wp_safe_redirect( $redirect_url . '&deleted_logs=' . absint( $logs_deleted ) );
+			exit;
 		}
 	}
 
@@ -341,7 +371,7 @@ class Check_Email_Log_List_Action implements Loadie {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
 		if( isset($_REQUEST['_wp_http_referer'] ) ){
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: We are not processing form information.
-			wp_redirect( wp_unslash( $_REQUEST['_wp_http_referer'] ) . '&deleted_logs=' . $logs_deleted ); exit;
+			wp_safe_redirect( wp_unslash( $_REQUEST['_wp_http_referer'] ) . '&deleted_logs=' . $logs_deleted ); exit;
 		}
 	}
 
@@ -403,6 +433,12 @@ class Check_Email_Log_List_Action implements Loadie {
 			'type'  => true,
 			'media' => true,
 		);
+
+		// Prevent ThickBox title/name parsing on anchor tags.
+		if ( isset( $allowed_tags['a'] ) && is_array( $allowed_tags['a'] ) ) {
+			unset( $allowed_tags['a']['title'] );
+			unset( $allowed_tags['a']['name'] );
+		}
 
 		return $allowed_tags;
 	}

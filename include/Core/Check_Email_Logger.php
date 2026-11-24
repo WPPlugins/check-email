@@ -26,6 +26,7 @@ class Check_Email_Logger implements Loadie {
             return;
         }
         $option = get_option( 'check-email-log-core' );
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $original_mail_info = apply_filters( 'check_email_wp_mail_log', $original_mail_info );
 
             $mail_info = wp_parse_args(
@@ -98,7 +99,7 @@ class Check_Email_Logger implements Loadie {
             if (isset($smtp_options['mailer']) && $smtp_options['mailer'] == 'outlook') {
                 $auth = new Auth('outlook');
                 if ( $auth->is_clients_saved() && ! $auth->is_auth_required() ) {
-                    $response = $auth->sendEmailByMailer(null ,$to_email, $subject, $log['message']);
+                    $response = $auth->sendEmailByMailer(null ,$to_email, $subject, $log['message'], $log['headers']);
 
                    
                     if (isset($response['error']) && $response['error'] == 1) {
@@ -116,12 +117,13 @@ class Check_Email_Logger implements Loadie {
                     $log['result'] = 0;
                     $log['error_message'] = esc_html__('Your microsoft 365 account not configured properly','check-email');
                 }
-
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
                 $log = apply_filters( 'check_email_email_log_before_insert', $log, $original_mail_info );
 
                 $check_email = wpchill_check_email();
 
                 $check_email->table_manager->insert_log( $log );
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
                 do_action( 'check_email_log_inserted' );
                 return false;
 
@@ -155,11 +157,11 @@ class Check_Email_Logger implements Loadie {
                     }
                 }
             }
-
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $log = apply_filters( 'check_email_email_log_before_insert', $log, $original_mail_info );
             $check_email = wpchill_check_email();
             $check_email->table_manager->insert_log( $log );
-
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             do_action( 'check_email_log_inserted' );
         
         return $original_mail_info;
@@ -193,8 +195,9 @@ class Check_Email_Logger implements Loadie {
 
 		$mail_error_data = $wp_error->get_error_data( 'wp_mail_failed' );
 		$mail_error_message = $wp_error->get_error_message( 'wp_mail_failed' );
-
-		$this->mark_email_log_as_failed(apply_filters('wp_check_email_failed', $mail_error_data, $mail_error_message) );
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+        apply_filters('wp_check_email_failed', $mail_error_data, $mail_error_message);
+		$this->mark_email_log_as_failed($mail_error_data, $mail_error_message );
 	}
 
 	public function log_buddy_press_email( $status, $bp_mail ) {

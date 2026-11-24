@@ -2,9 +2,9 @@
 Contributors: checkemail
 Tags: logging, email, email log, smtp, log
 Requires at least: 5.0
-Tested up to: 6.7
-Requires PHP: 5.6.20
-Stable tag: 2.0.4
+Tested up to: 7.1
+Requires PHP: 5.6
+Stable tag: 2.0.19
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -19,7 +19,7 @@ This WordPress plugin helps you store sent emails for auditing purposes, as well
 
 == New Features of the plugin Check & Log Email 2.0 ==
 
-- <strong>Export Logs</strong> - It allows to export email logs in multiple file format with date range and status. 
+- <strong>Export Logs</strong> - It allows to export email logs in multiple file format with date range and status <a href="https://check-email.tech/docs/knowledge-base/how-to-export-email-logs-in-check-log-email-plugin/">Learn More</a>. 
 - <strong>More Fields</strong> - Such as Cc, Bcc, Host IP, Reply To etc. 
 - <strong>Log Retention Period</strong> - It allows to deletes old emails when a certain amount of logs and time has passed. 
 - <strong>Print or save as PDF</strong> - You can print the email log, or save it as a PDF. 
@@ -32,8 +32,9 @@ This WordPress plugin helps you store sent emails for auditing purposes, as well
 - <strong>SMTP</strong> - Its allow you to setup your own smtp through Check & Email Log SMTP form. 
 - <strong>Multisite Configure</strong> - Its allow to configure global setting for all your sites. 
 - <strong>Encoding</strong> - Its allow to encode emails and phone in page content. 
-- <strong>Outlook / MS 360</strong> - Its allow to send email using 360 / outlook configuration. 
-- <strong>Email Spam Testing</strong> - Its allow to testing of your mail for accurate delivery.
+- <strong>Outlook / MS 360</strong> - Its allow to send email using 360 / outlook configuration <a href="https://check-email.tech/docs/knowledge-base/microsoft-365-outlook-smtp-support-in-check-log-email/">Learn More</a>.
+- <strong>Gmail SMTP</strong> - Its allow to send email gmail configuration <a href="https://check-email.tech/docs/knowledge-base/gmail-smtp-support-in-check-log-email/">Learn More</a>. 
+- <strong>Email Spam Testing</strong> - Its allow to testing of your mail for accurate delivery <a href="https://check-email.tech/docs/knowledge-base/how-to-use-the-email-spam-analyzer-an-essential-tool-for-every-e-commerce-store/">Learn More</a>.
 
 == Features of the plugin Check & Log Email ==
 
@@ -44,7 +45,7 @@ This WordPress plugin helps you store sent emails for auditing purposes, as well
 
 == Premium Features of the plugin Check & Log Email ==
 
-- <strong>Triggered Data</strong> - Triggered data helps you in debugging by showing the exact code that is sending that email
+- <strong>Triggered Data</strong> - Triggered data helps you in debugging by showing the exact code that is sending that email <a href="https://check-email.tech/docs/knowledge-base/how-to-use-the-trigger-option-to-debug-emails-by-identifying-the-exact-code/">Learn More</a>
 
 == Filters ==
 
@@ -91,6 +92,14 @@ Someone using one of my other plugins had trouble with emails not being sent. I 
 1. Check & Log Email - Status
 2. Check & Log Email - View Logs
 3. Check & Log Email - Settings
+4. Check & Log Email - Spam Analyzer
+5. Check & Log Email - Error Tracker
+6. Check & Log Email - General settings setup page
+7. Check & Log Email - Email logging page
+8. Check & Log Email - SMTP Configuration
+9. Check & Log Email - Email encoding page
+10. Check & Log Email - Tools page
+11. Check & Log Email - Notify page
 
 == Installation ==
 
@@ -114,6 +123,88 @@ Someone using one of my other plugins had trouble with emails not being sent. I 
 
 == Changelog ==
 
+= v2.0.19 - 24/11/2026 =
+- Enhancement: Added Black Friday / Cyber Monday promotional banner #180
+
+= v2.0.18 - 17/11/2026 =
+- Fixed: Vulnerability researched & reported by kta1kri #177
+- Fixed: Vulnerability reported by Wordfence and researched by Yuto Hyakumoto & Mohamed Amgad Khater (mamgad) #178
+
+= v2.0.17 - 22/10/2026 =
+- Fixed: Need to Fix deprecated non-canonical integer cast in helper-function.php for PHP 8.5 #173
+- Fixed: CC recipient not receiving emails when using custom headers with SMTP #175
+
+= v2.0.16 - 02/09/2026 =
+- Tested: WordPress version upto 7.1
+
+= v2.0.15 - 09/07/2026 =
+- Fixed: Vulnerability reported by WPScan Security and researched by Meher Sudhakar Abbireddi #170
+- Enhancement: Fixed Upgrade to Pro banner breaks WordPress default notices #171
+
+= v2.0.14 - 18/05/2026 =
+- Fixed: Spam Analyzer option gives Undefined error And Need to fix Go to Email log button. #162
+- Fixed: Setting SMTP settings for multisite is broken #166
+- Tested: WordPress version upto 7.0
+
+= v2.0.13.2 - 13/04/2026 =
+- Fixed: Vulnerability reported by Kishan Vyas
+- Fixed: Vulnerability reported by @poloss
+
+= v2.0.13.1 - 07/04/2026 =
+- Fixed: Spam Analyzer Tool Response Issue #162
+
+= v2.0.13 - 04/04/2026 =
+- Fixed: Spam Analyzer Undefined error and fixed Go to Email log button #162
+- Enhancement: PCP Check & Code Improvement #164
+- Fixed: Vulnerability reported by WPScan Security
+
+= v2.0.12 - 03/03/2026 =
+- Fixed: LifterLMS mail logged by check-email, but not passed to configured SMTP server #152
+- Enhancement: PCP check #161
+
+= v2.0.11 - 05/01/2026 =
+- Remove: Removed BFCM Banner #156
+
+= v2.0.10 - 04/12/2025 =
+- Feature Added: Error Log notification #46
+- Improvement: Create backword compatibility #148
+- Added: Promotion Banner BFCM #153
+- Tested: WordPress version upto 6.9
+
+= v2.0.9 - 09/09/2025 =
+- Fixed: PHP Errors #143
+- Fixed: Uncaught TypeError: Cannot read properties of null in checkmail-dashboard-chart.min.js when Dashboard Widget is disabled #147
+- Enhancement: improved the ux to increase the positioning of premium features #142
+
+= v2.0.8 - 07/07/2025 =
+- Fixed: PHP Fatal error: Uncaught TypeError in wp_mail_failed hook due to malformed add_action in Check_Email_Notify_Tab.php #145
+- Fixed: Tracking feature not working properly in WordPress Dashboard #134
+- Enhancement: Log retention not working #141
+- Enhancement: Other notification banner visible in Check Mail dashboard. #135
+
+= v2.0.7 - 25/04/2025 =
+- Fixed: PHP Notice: _load_textdomain_just_in_time called too early with check-email domain on WP 6.8 #139
+
+= v2.0.6 - 11/04/2025 =
+- Enhancement: Few changes in plugin's dashboard #133
+- Fixed: Critical error after update 2.0.5.1 (could already be present in 2.0.5) #132
+- Fixed: No Access to /wp-admin After Update to v2.0.5 #131
+- Fixed: Some special characters are getting ignored in the password field while configuring SMPT #127
+
+
+= v2.0.5.1 - 28/02/2025 =
+- Fixed: No Access to /wp-admin After Update to v2.0.5 #131
+
+= v2.0.5 - 27/02/2025 =
+- Feature: Added Notify users after X (user defined) email sending failures #20
+- Feature: Added Graph detail of mail delivered and failed  #120
+- Fixed: Conflict with Gravity Forms #128
+- Fixed: Error in debug log #123
+- Fixed: Fatal error on user end. #126
+- Fixed: Conflict Between "Check & Log Email" v2.0.4 and BackWPup Plugin Causing Dropbox Backup Failures #124
+- Enhancement: Some Enhancement #129
+- Enhancement: Updated screenshots on wp.org #122
+
 = v2.0.4 - 26/12/2024 =
 - Enhancement: Notice "Function _load_textdomain_just_in_time was called incorrectly" since wp 6.7 #116
 - Enhancement: Few improvement needed #112
@@ -133,49 +224,5 @@ Someone using one of my other plugins had trouble with emails not being sent. I 
 - Feature: Added encoding of email and phone #55
 - Feature: Added integration with Microsoft SMTP that requires oAuth authentication. #100
 - Fixed: Some warnings appear while viewing the email log #104
-
-= v2 - 02/09/2024 =
-- Enhancement: Added confirmation box on deletion of log email #84
-- Fixed: Conflict issue with Override Emails feature. #98
-- Fixed: PHP Fatal error #101
-
-= v2.0 - 09/08/2024 =
-- Compatibility: Test with WordPress version 6.6 #95
-- Feature: Default Format for Message #86
-- Feature: Added small setup wizard #87
-- Feature: Log email content option #89
-- Enhancement: Hooks and actions #90
-- Enhancement: Fixed I18N Issues based on 1.0.13 helped by @alexclassroom #91
-- Fixed: Images folder missing for jquery-ui.min.css #93
-- Enhancement: Few improvement required #94
-- Feature: Email error tracker #96
-
-= v1.0.13 - 25/06/2024 =
-- Feature: Added Log Retention Period #69
-- Feature: Added Print the email log, or save it as a PDF #70
-- Feature: Log Attachments Sent From WordPress #71
-- Feature: Added Display Host IP option #72
-- Feature: Trigger Data UI/UX Changes #74
-- Enhancement: View loggging should be on enabled by default #76
-- Feature: More Fields #77
-- Feature: Apply status filter in log list #78
-- Feature: Added Resend email feature #81
-- Feature: Added Easy migration from other email log plugins #80
-- Enhancement: Search should be searched from whole email, including the email content #82
-- Feature: Added Forward Email #83
-
-= v1.0.12 - 29/05/2024 =
-- Feature: Feature to export logs #49
-- Feature: Added feedback form on plugin deactivation #61
-- Enhancement: Added settings link on plugin dashboard #62
-- Feature: Added Newsletter Form #64
-- Feature: Added Trigger Data (Premium) #65
-- Feature: Added SMTP feature to configure email #66
-
-= v1.0.11 - 16/05/2024 =
-- Fixed: Tested with new version of wordpress i.e. 6.5v
-
-= v1.0.10 - 14/03/2024 =
-- Fixed: Resolved security issue raised by Wordfence
 
 Full changelog available [ at changelog.txt](https://plugins.svn.wordpress.org/check-email/trunk/changelog.txt)
